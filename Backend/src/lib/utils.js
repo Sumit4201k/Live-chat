@@ -1,7 +1,10 @@
-import jwt from "jsonwebtoken" ;
+import jwt from "jsonwebtoken";
 import { ENV } from "./env.js";
 
 
+export const generateAcessToken = async (user) => {
+    return jwt.sign({ userId: user._id }, ENV.ACESS_TOKEN_SECRET, { expiresIn: "15m" })
+}
 export const generateToken = async (userId, res) => {
     const token = jwt.sign({ userId }, ENV.JWT_SECRET, {
         expiresIn: "7d"

@@ -10,8 +10,18 @@ const app = express();
 const server = http.createServer(app);
 
 // Initialize Redis client connection
-const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
-const pubClient = createClient({ url: redisUrl });
+let redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
+if (redisUrl.startsWith('redis://') && redisUrl.includes('.upstash.io')) {
+  redisUrl = redisUrl.replace(/^redis:\/\//, 'rediss://');
+}
+
+const pubClient = createClient({
+  url: redisUrl,
+  socket: {
+    keepAlive: 10000,
+    reconnectStrategy: (retries) => Math.min(retries * 100, 3000),
+  },
+});
 const subClient = pubClient.duplicate();
 
 pubClient.on('error', (err) => console.error('Redis Pub Client Error', err));

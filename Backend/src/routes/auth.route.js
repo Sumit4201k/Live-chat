@@ -13,6 +13,8 @@ Router.post("/login",login)
 
 Router.post("/logout",logout)
 
+Router.get("/health",(req,res)=>res.status(200).json({status:"ok"}))
+
 //protected routes 
 
 Router.put("/update-profile-picture",protect,updateProfilePicture)
